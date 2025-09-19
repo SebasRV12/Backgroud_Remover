@@ -1,5 +1,6 @@
 from pathlib import Path
 from rembg import remove
+import datetime
 
 
 class BackgroundRemover:
@@ -18,8 +19,26 @@ class BackgroundRemover:
 
 
     def process_images(self, filename_list, process_callback = None):
-        pass
+        today_date = datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
+        self._processed_folder = self.output_folder / today_date
+        self._processed_folder.mkdir(parents=True, exist_ok =True)
 
+        total_files = len(filename_list)
+        processed = 0
+
+        for filename in filename_list:
+            if self._is_supported_image(filename):
+                input_path = self.input_folder /filename
+                output = self._processed_folder /filename
+
+                try:
+                    self._remove_background(input_path,output)
+                    self._move_original(input_path)
+                    processed +=1
+                except Exception as e:
+                    print("ERROR: " + e)
+        
+    
     def _is_supported_image(self,filename: str):
         return filename.lower().endswith(self.SUPORTED_EXTENSION)
         
@@ -29,8 +48,13 @@ class BackgroundRemover:
             output = remove(inp.read())
             outb.write(output)
 
+    
     def _move_original(self, input_path):
-        pass
+        original_folder = self._processed_folder / 'originals'
+        original_folder.mkdir(exits_ok =True)
+
+        new_path = original_folder / input_path.name
+        input_path.rename(new_path)
 
 
 
@@ -44,6 +68,5 @@ class BackgroundRemover:
             outp.write(output)
     eliminador = BackgroundRemover('input1.png','input.png')
     eliminador.remove_background('Mario.jpg','Mario_sinfondo.jpg')
-    
     """
     
