@@ -14,8 +14,8 @@ class BackgroundRemover:
                 #Self es un atributo que todo metodo debe de tener en una clase y sirve para apuntar a la misma clase o propios elementos
     def __init__(self, input_folder,output_folder):
         #Variables de instancia--->Sera diferente para cada uno de los objetos que creemos
-        self.input_folder = input_folder
-        self.output_folder = output_folder
+        self.input_folder = Path( input_folder)
+        self.output_folder = Path( output_folder)
 
 
     def process_images(self, filename_list, process_callback = None):
