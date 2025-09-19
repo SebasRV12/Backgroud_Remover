@@ -77,7 +77,7 @@ class BackgroundRemoverApp:
                 ft.Icon(ft.Icons.AUTO_FIX_HIGH, color="#ffffff"),
                 ft.Text("Remover fondo", color="#ffffff",weight=ft.FontWeight.BOLD) 
                 ],alignment=ft.MainAxisAlignment.CENTER),
-            on_click=lambda _: print("010101101010"),
+            on_click= self._process_images_ui,
             bgcolor="#e94560",
             color="#ffffff",
             width=300,
@@ -185,13 +185,15 @@ class BackgroundRemoverApp:
 
         self.page.update()
 
-    def _pick_files_result(self,e: ft.FilePickerResultEvent):  #TypeHint---> Una manera de establcerle tipos a python
+    def _pick_files_result(self,e: ft.FilePickerResultEvent):   #TypeHint---> Una manera de establcerle tipos a python
         if e.files:
-            file_count = len(e.files) #---> alamacena la cantidad de archivos
+            file_count = len(e.files)   #---> alamacena la cantidad de archivos
             first_file_path = e.files[0].path
-            self.directory_path = os.path.dirname(first_file_path) #--->se obtiene el nombre del directorio
+            self.directory_path = os.path.dirname(first_file_path)  #--->se obtiene el nombre del directorio
 
-            self.select_files_info.value = f"{file_count} Archivo(s) seleccionados\nCarpeta: {directory}"
+            lista_archivos = [filename.name for filename in e.files] #---> List comprehension
+
+            self.select_files_info.value = f"{file_count} Archivo(s) seleccionados\nCarpeta: {self.directory_path}"
             self.select_files_info.color ="#4caf50"
         else:
             self.select_files_info.value = f"Seleccion de archivos cancelada"
@@ -209,12 +211,12 @@ class BackgroundRemoverApp:
                 return
             
             remover = BackgroundRemover(self.directory_path,outfolder)
-            remover.process_images()
+            remover.process_images(self.filename_list)
 
-
+            print("Su imagen ha sido procesada exitosamente")
 
         except:
-            pass
+            print(f"Ha ocurrido un error: {e}")
 
 
 
