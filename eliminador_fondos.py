@@ -20,16 +20,17 @@ class BackgroundRemover:
     def process_images(self, filename_list, process_callback = None):
         pass
 
-    def _is_supported_image(self,filename):
-        pass
+    def _is_supported_image(self,filename: str):
+        return filename.lower().endswith(self.SUPORTED_EXTENSION)
+        
 
     def _remove_background(self, input_path, output_path):
-        pass
+        with open(input_path, 'rb') as inp, open(output_path, 'wb') as outb:
+            output = remove(inp.read())
+            outb.write(output)
 
     def _move_original(self, input_path):
         pass
-
-
 
 
 
@@ -46,4 +47,3 @@ class BackgroundRemover:
     
     """
     
-
