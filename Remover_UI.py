@@ -18,7 +18,7 @@ class BackgroundRemoverApp:
     def _setup_page(self):
         self.page.title = "Background Remover Pro"
         self.page.bgcolor ="#1a1a2e"
-        self.page.window.height = 750
+        self.page.window.height = 800
         self.page.window.width = 600
         self.page.theme_mode = ft.ThemeMode.DARK
 
@@ -87,6 +87,23 @@ class BackgroundRemoverApp:
                 elevation=8,
             )
         )
+
+        self.progress_bar = ft.ProgressBar(
+            width=300,
+            visible=False,
+            color="#e94560",
+            bgcolor="#16213e",
+            height=8,
+        )
+
+        self.progress_text = ft.Text(
+            "",
+            visible=False,
+            color="#ffffff",
+            size=14,
+            text_align=ft.TextAlign.CENTER
+        )
+
         self.page.overlay.append(self.file_picker)
 
     def _build_ui(self):
@@ -94,18 +111,18 @@ class BackgroundRemoverApp:
         title = ft.Container(
             content=ft.Text(
                 "Background Remover",
-                size=32,
+                size=30,
                 weight=ft.FontWeight.BOLD,
                 color="#ffffff",
                 text_align=ft.TextAlign.CENTER,
             ),
             alignment=ft.alignment.center,
-            padding=ft.padding.only(bottom=20)
+            padding=ft.padding.only(bottom=10)
         )
 
         subtitle = ft.Text(
             "Elimina fondo de imagenes de forma rápida y sencilla",
-            size=16,
+            size=12,
             weight=ft.FontWeight.NORMAL,
             color="#ffffff",
             text_align=ft.TextAlign.CENTER,
@@ -162,10 +179,12 @@ class BackgroundRemoverApp:
                 ], alignment=ft.MainAxisAlignment.START),
 
                 ft.Container(height=10),
-                ft.Row([
-                    self.btn_extract,
-                ],alignment=ft.MainAxisAlignment.CENTER),
-            ], spacing=5),
+                self.btn_extract,
+                ft.Container(height=5),
+                self.progress_bar,
+                ft.Container(height=3),
+                self.progress_text,
+            ],horizontal_alignment=ft.CrossAxisAlignment.CENTER),
             bgcolor="#16213e",
             padding=ft.padding.all(20),
             border_radius=15,
@@ -191,7 +210,7 @@ class BackgroundRemoverApp:
             first_file_path = e.files[0].path
             self.directory_path = os.path.dirname(first_file_path)  #--->se obtiene el nombre del directorio
 
-            lista_archivos = [filename.name for filename in e.files] #---> List comprehension
+            self.filename_list = [filename.name for filename in e.files] #---> List comprehension
 
             self.select_files_info.value = f"{file_count} Archivo(s) seleccionados\nCarpeta: {self.directory_path}"
             self.select_files_info.color ="#4caf50"
@@ -202,21 +221,73 @@ class BackgroundRemoverApp:
         self.page.update()
 
     def _process_images_ui(self,e: ft.ControlEvent):
+        self.progress_bar.visible = True
+        self.progress_bar.value = 0
+        self.progress_text.visible = True
+        self.progress_text.value = "Iniciando procesamiento... "
+        self.progress_text.color = "#ffffff"
+        self.btn_extract.disabled = True
+        self.btn_extract.bgcolor = "#666666"
+        self.page.update()
+
         try:
+            output_folder = 'Carpeta_FletApp_RD' if self.default_folder_check.value else self.output_folder_textfield.value
 
-            outfolder = 'Carpeta_FletApp_RD' if self.default_folder_check.value else self.output_folder_textfield.value
-
-            if not outfolder.strip():
-                print("Favor de especificar una ruta")
+            if not output_folder.strip():
+                self._show_error("Favor de especificar una ruta")
                 return
             
-            remover = BackgroundRemover(self.directory_path,outfolder)
-            remover.process_images(self.filename_list)
+            remover = BackgroundRemover(self.directory_path, output_folder)
+            remover.process_images(self.filename_list, self._update_ui)
 
-            print("Su imagen ha sido procesada exitosamente")
+            self._show_success("Su imagen ha sido procesada exitosamente")
 
         except:
-            print(f"Ha ocurrido un error: {e}")
+            self._show_error(f"Ha ocurrido un error (e) : {e}")
+        
+        finally:
+            self._reset_ui()
+
+    def _update_ui(self, processed, total, current_file):
+        progress = processed / total
+        self.progress_bar.value = progress
+        self.progress_text.value = f"Procesando: {current_file} ({processed}/{total})"
+        self.page.update()
+
+    def _reset_ui(self):
+        self.btn_extract.disabled = False
+        self.btn_extract.bgcolor = "#e94560"
+        self.page.update()
+
+    def _show_error(self,message):
+        dlg = ft.AlertDialog(
+            title=ft.Text("ERROR", color="#f44336"),
+            content=ft.Text(message, color="#ffffff"),
+            bgcolor="#16213e",
+            actions=[
+                ft.TextButton(
+                    "OK",
+                    on_click=lambda e: self.page.close(dlg),
+                    style=ft.ButtonStyle(color="#e94560")
+                )
+            ]
+        )
+        self.page.open(dlg)
+
+    def _show_success(self,message):
+        dlg =ft.AlertDialog(
+            title=ft.Text("ÉXITO", color="#4CAF50"),
+            content= ft.Text(message,color="#ffffff"),
+            bgcolor="#16213e",
+            actions=[
+                ft.TextButton(
+                    "OK",
+                    on_click=lambda e: self.page.close(dlg),
+                    style=ft.ButtonStyle(color="#4ACF50")
+                )
+            ]
+        )
+        self.page.open(dlg)
 
 
 
