@@ -224,7 +224,7 @@ class BackgroundRemoverApp:
         self.progress_bar.visible = True
         self.progress_bar.value = 0
         self.progress_text.visible = True
-        self.progress_text.value = "Iniciando procesamiento... "
+        self.progress_text.value = "Iniciando procesamiento..."
         self.progress_text.color = "#ffffff"
         self.btn_extract.disabled = True
         self.btn_extract.bgcolor = "#666666"
@@ -290,9 +290,6 @@ class BackgroundRemoverApp:
         self.page.open(dlg)
 
 
-
-
 def main(page:ft.Page):
      obj= BackgroundRemoverApp(page)
-
 ft.app(target=main)
